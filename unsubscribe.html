@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Unsubscribe</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .container {
+    background: #fff;
+    padding: 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 450px;
+  }
+  h2 {
+    color: #333;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .subtitle {
+    color: #777;
+    text-align: center;
+    margin-bottom: 25px;
+    font-size: 14px;
+  }
+  label {
+    display: block;
+    margin-bottom: 8px;
+    color: #444;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  input[type="email"] {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: border-color 0.3s;
+  }
+  input[type="email"]:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+  button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 20px;
+    background: #667eea;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  button:hover { background: #5568d3; }
+  .alert {
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    animation: slideDown 0.4s ease;
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .alert.success {
+    background: #d4edda;
+    color: #155724;
+    border-left: 5px solid #28a745;
+  }
+  .alert.error {
+    background: #f8d7da;
+    color: #721c24;
+    border-left: 5px solid #dc3545;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h2>Unsubscribe</h2>
+    <p class="subtitle">We're sad to see you go 😢</p>
+
+    <div id="alertBox" style="display:none;"></div>
+
+    <form id="unsubForm">
+      <label for="email">Email Address</label>
+      <input type="email" name="email" id="email" placeholder="you@example.com" required />
+      <button type="submit">Unsubscribe</button>
+    </form>
+  </div>
+
+<script>
+  const form = document.getElementById('unsubForm');
+  const alertBox = document.getElementById('alertBox');
+
+  function showAlert(message, type) {
+    alertBox.className = 'alert ' + type;
+    alertBox.textContent = message;
+    alertBox.style.display = 'block';
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    const email = document.getElementById('email').value.trim();
+
+    // Email validation
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email || !emailPattern.test(email)) {
+      showAlert('Please enter a valid email address.', 'error');
+      return;
+    }
+
+    // Save unsubscribed email in browser localStorage
+    // (PHP file-la save pannadhu pola, but browser-la mattum)
+    try {
+      const key = 'unsubscribed_emails';
+      const existing = JSON.parse(localStorage.getItem(key) || '[]');
+
+      if (existing.includes(email.toLowerCase())) {
+        showAlert('✅ This email is already unsubscribed.', 'success');
+      } else {
+        existing.push(email.toLowerCase());
+        localStorage.setItem(key, JSON.stringify(existing));
+        showAlert('✅ You have been successfully unsubscribed!', 'success');
+      }
+
+      form.reset();
+    } catch (err) {
+      showAlert('Something went wrong. Please try again.', 'error');
+    }
+  });
+</script>
+</body>
+</html>
